@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Feedback</title>
+    <meta name="description" content="Leave your feedback. We value your opinion.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            /* Dull grey-blue palette, no pure black or white */
+            --bg:       #181e25;
+            --surface:  #1e252e;
+            --surface2: #242c36;
+            --border:   #343f4c;
+            --accent:   #5b7593;
+            --accent2:  #4f6682;
+            --text:     #e0e6ed;
+            --muted:    #8b9cad;
+            --success:  #4ade80;
+            --danger:   #f87171;
+            --radius:   4px; /* Less smoothed, more serious */
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(140px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::before {
+            width: 500px; height: 500px;
+            background: rgba(91, 117, 147, 0.05);
+            top: -150px; left: -150px;
+        }
+        body::after {
+            width: 400px; height: 400px;
+            background: rgba(79, 102, 130, 0.05);
+            bottom: -100px; right: -100px;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 10px 30px rgba(15, 20, 25, 0.5);
+            animation: fadeUp .55s cubic-bezier(.23,1,.32,1) both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header { text-align: center; margin-bottom: 2rem; }
+
+        .logo-icon {
+            width: 56px; height: 56px;
+            border-radius: var(--radius);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            color: var(--accent);
+        }
+
+        .card-header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: .5rem;
+        }
+
+        .card-header p { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+
+        .form-group { margin-bottom: 1.25rem; }
+
+        .form-group label {
+            display: block;
+            font-size: .8rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: .4rem;
+        }
+
+        .input-wrap { position: relative; }
+
+        .input-wrap .icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .input-wrap.textarea-wrap .icon { top: 1rem; transform: none; }
+
+        input[type="text"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: inherit;
+            font-size: .95rem;
+            padding: .75rem 1rem .75rem 2.6rem;
+            outline: none;
+            transition: border-color .2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        select {
+            cursor: pointer;
+            padding-right: 2.5rem;
+        }
+
+        .select-arrow {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+            display: flex;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.5;
+            padding-top: .75rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+
+        input::placeholder, textarea::placeholder { color: #5c6c7d; }
+
+        .hp-field { display: none !important; visibility: hidden; }
+
+        .btn-submit {
+            width: 100%;
+            padding: .85rem 1.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--accent);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--accent);
+            color: #f8fafc;
+            transition: background .2s, border-color .2s;
+            position: relative;
+            margin-top: .5rem;
+        }
+
+        .btn-submit:hover {
+            background: var(--accent2);
+            border-color: var(--accent2);
+        }
+        .btn-submit:active { transform: scale(.98); }
+        .btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+
+        .btn-submit .spinner {
+            display: none;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-top-color: #f8fafc;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .alert {
+            display: none;
+            border-radius: var(--radius);
+            padding: .85rem 1.1rem;
+            font-size: .9rem;
+            font-weight: 500;
+            margin-bottom: 1.25rem;
+            align-items: center;
+            gap: .6rem;
+            border: 1px solid transparent;
+        }
+        .alert.show { display: flex; }
+
+        .alert-success {
+            background: rgba(74, 222, 128, 0.08);
+            border-color: rgba(74, 222, 128, 0.2);
+            color: var(--success);
+        }
+        .alert-error {
+            background: rgba(248, 113, 113, 0.08);
+            border-color: rgba(248, 113, 113, 0.2);
+            color: var(--danger);
+        }
+
+        .site-footer {
+            position: relative;
+            z-index: 1;
+            margin-top: 1.5rem;
+            color: var(--muted);
+            font-size: .8rem;
+            text-align: center;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: .75rem;
+            color: var(--muted);
+            margin-top: .35rem;
+        }
+        .char-count.warn { color: #fb923c; }
+
+        @media (max-width: 560px) {
+            .card { padding: 2rem 1.25rem; }
+            .card-header h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <header class="card-header">
+        <div class="logo-icon">
+            <!-- Minimalist SVG for logo -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+        </div>
+        <h1>Submit Feedback</h1>
+        <p>Your opinion helps us improve.<br>We'd love to hear from you!</p>
+    </header>
+
+    <!-- Status alert -->
+    <div id="alert" class="alert" role="alert" aria-live="polite"></div>
+
+    <form id="feedbackForm" novalidate autocomplete="off">
+        <div class="hp-field" aria-hidden="true">
+            <input type="text" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <input type="hidden" name="form_time" id="formTime">
+
+        <div class="form-group">
+            <label for="product">Product</label>
+            <div class="input-wrap">
+                <span class="icon" aria-hidden="true">
+                    <!-- Package/Box icon -->
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                </span>
+                <select id="product" name="product">
+                    <option value="general">General Feedback</option>
+                </select>
+                <span class="select-arrow">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="name">Name</label>
+            <div class="input-wrap">
+                <span class="icon" aria-hidden="true">
+                    <!-- User icon -->
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </span>
+                <input type="text" id="name" name="name"
+                       placeholder="What should we call you?"
+                       maxlength="100"
+                       required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <div class="input-wrap">
+                <span class="icon" aria-hidden="true">
+                    <!-- Mail icon -->
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                </span>
+                <input type="email" id="email" name="email"
+                       placeholder="you@example.com"
+                       maxlength="254"
+                       required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="comment">Feedback</label>
+            <div class="input-wrap textarea-wrap">
+                <span class="icon" aria-hidden="true">
+                    <!-- Pen/Write icon -->
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                </span>
+                <textarea id="comment" name="comment"
+                          placeholder="Write your feedback here... Links are allowed!"
+                          maxlength="5000"
+                          required></textarea>
+            </div>
+            <div class="char-count" id="charCount">0 / 5000</div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+            <span id="btnText">Submit Feedback</span>
+            <div class="spinner" id="btnSpinner"></div>
+        </button>
+    </form>
+</div>
+
+<footer class="site-footer">
+    <p>Your data is protected and used solely for feedback purposes.</p>
+</footer>
+
+<script>
+    document.getElementById('formTime').value = Math.floor(Date.now() / 1000);
+
+    // Fetch products dynamically
+    async function loadProducts() {
+        try {
+            const res = await fetch('/api/products');
+            const data = await res.json();
+            if (data.ok && data.products) {
+                const productSelect = document.getElementById('product');
+                productSelect.innerHTML = '';
+                data.products.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.slug;
+                    opt.textContent = p.name;
+                    productSelect.appendChild(opt);
+                });
+                // Set product based on URL path after loading
+                if (window.location.pathname === '/lilo-extension') {
+                    productSelect.value = 'lilo-extension';
+                }
+            }
+        } catch (e) {
+            console.error('Failed to load products');
+        }
+    }
+    loadProducts();
+
+    const textarea  = document.getElementById('comment');
+    const charCount = document.getElementById('charCount');
+
+    textarea.addEventListener('input', () => {
+        const len = textarea.value.length;
+        charCount.textContent = `${len} / 5000`;
+        charCount.classList.toggle('warn', len > 4500);
+    });
+
+    const form      = document.getElementById('feedbackForm');
+    const alert     = document.getElementById('alert');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText   = document.getElementById('btnText');
+    const spinner   = document.getElementById('btnSpinner');
+
+    function showAlert(message, type) {
+        alert.className = `alert alert-${type} show`;
+        
+        const successIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+        const errorIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+        
+        alert.innerHTML = (type === 'success' ? successIcon : errorIcon) + `<span>${message}</span>`;
+        alert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function setLoading(loading) {
+        submitBtn.disabled = loading;
+        btnText.style.display  = loading ? 'none' : 'inline';
+        spinner.style.display  = loading ? 'block' : 'none';
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alert.className = 'alert';
+
+        setLoading(true);
+
+        try {
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            const res  = await fetch('/api/submit', { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data) 
+            });
+            const json = await res.json();
+
+            if (json.ok) {
+                showAlert(json.message || 'Thank you!', 'success');
+                form.reset();
+                charCount.textContent = '0 / 5000';
+                document.getElementById('formTime').value = Math.floor(Date.now() / 1000);
+                
+                // Reset product to correct one based on URL
+                if (window.location.pathname === '/lilo-extension') {
+                    document.getElementById('product').value = 'lilo-extension';
+                }
+            } else {
+                showAlert(json.message || 'An error occurred.', 'error');
+            }
+        } catch {
+            showAlert('Network error. Check connection and try again.', 'error');
+        } finally {
+            setLoading(false);
+        }
+    });
+</script>
+</body>
+</html>

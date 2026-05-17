@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  feedback-app:
+    build: .
+    container_name: feedback-node
+    restart: always
+    ports:
+      - "4000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - ADMIN_PASSWORD=I02i08shv05@
+      - SESSION_SECRET=change-this-to-something-secure
+      - RATE_LIMIT_PER_HOUR=3
+      - MIN_FILL_TIME=4
