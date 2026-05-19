@@ -5,7 +5,7 @@ A simple, fast, and secure feedback collection system built with Node.js, Expres
 ## Features
 
 - **Fast and Lightweight**: Uses Node.js and SQLite (with WAL mode enabled).
-- **Secure**: Includes security headers, rate limiting, and a honey-pot spam protection.
+- **Secure**: Includes security headers (Helmet), CSP, XSS sanitization, rate limiting, and honey-pot spam protection.
 - **Dockerized**: Easy to deploy with Docker and Docker Compose.
 - **Link Support**: Allows links in feedback but limits them to prevent spam dumps.
 - **Dynamic Admin Password**: Stored in the database and changeable via the admin panel or SSH.

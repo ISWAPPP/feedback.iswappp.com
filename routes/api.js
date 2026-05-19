@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const { getClientIP, containsSpam } = require('../utils/helpers');
+const xss = require('xss');
 
 const RATE_LIMIT_PER_HOUR = parseInt(process.env.RATE_LIMIT_PER_HOUR || '3');
 const MIN_FILL_TIME = parseInt(process.env.MIN_FILL_TIME || '4');
@@ -67,9 +68,9 @@ router.post('/submit', (req, res) => {
     // 6. Save
     try {
         insertFeedback({
-            name: name.trim(),
-            email: email.trim(),
-            comment: comment.trim(),
+            name: xss(name.trim()),
+            email: xss(email.trim()),
+            comment: xss(comment.trim()),
             ip: ip,
             ua: req.headers['user-agent'] || '',
             product: product || 'general'

@@ -13,7 +13,16 @@ const PORT = process.env.PORT || 3000;
 
 // Security Middleware
 app.use(helmet({
-    contentSecurityPolicy: false, // disabled for simplicity and inline scripts
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: ["'self'", "'unsafe-inline'"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+            fontSrc: ["'self'", "https://fonts.gstatic.com"],
+            imgSrc: ["'self'", "data:"],
+            upgradeInsecureRequests: [],
+        },
+    },
 }));
 
 app.set('view engine', 'ejs');
